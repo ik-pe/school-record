@@ -1,0 +1,888 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" rel="stylesheet">
+<style>
+  :root{
+    --bg:#f5f6f8; --panel:#fff; --line:#e4e7ec; --line-2:#eef0f3;
+    --text:#191f28; --sub:#6b7684; --mute:#a0a8b3;
+    --brand:#1f4e79; --brand-soft:#eaf1f8;
+    --ok:#12a26b; --err:#e5484d; --warn:#f08c00;
+    --auto:#12a26b; --club:#0b8fa3; --career:#f08c00; --pe:#2f6fb0; --behavior:#8b5cf6;
+    --r:10px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  body{font-family:"Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+       background:var(--bg);color:var(--text);font-size:14.5px;line-height:1.5;letter-spacing:-.01em;
+       -webkit-font-smoothing:antialiased;word-break:keep-all}
+  button,input,select,textarea{font:inherit;color:inherit;letter-spacing:inherit}
+  .num{font-variant-numeric:tabular-nums}
+
+  /* ---------- 상단 ---------- */
+  .top{height:56px;background:var(--panel);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:16px;padding:0 20px;position:sticky;top:0;z-index:5}
+  .brand{font-size:17px;font-weight:800;color:var(--brand);white-space:nowrap}
+  .seg{display:flex;background:var(--bg);border-radius:9px;padding:3px}
+  .seg button{border:0;background:none;padding:6px 16px;border-radius:7px;font-weight:600;color:var(--sub);cursor:pointer}
+  .seg button.on{background:var(--panel);color:var(--text);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+  .top .sp{flex:1}
+  .tbtn{border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:6px 12px;font-weight:600;color:var(--sub);cursor:pointer;display:flex;align-items:center;gap:6px}
+  .tbtn:hover{color:var(--text);border-color:#cfd4db}
+  .tbtn svg{width:15px;height:15px}
+  .tbtn.spinning svg{animation:rot 1s linear infinite}
+
+  /* ---------- 공통 요소 ---------- */
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:12px}
+  input,select,textarea{width:100%;border:1px solid var(--line);border-radius:8px;padding:9px 11px;background:#fff;outline:none;transition:border-color .15s}
+  input:focus,select:focus,textarea:focus{border-color:var(--brand)}
+  textarea{resize:vertical;line-height:1.75}
+  .lbl{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:0 0 8px;font-size:13px;font-weight:700;color:var(--text)}
+  .lbl .n{display:inline-flex;width:18px;height:18px;border-radius:50%;background:var(--brand);color:#fff;font-size:11px;align-items:center;justify-content:center;margin-right:6px;vertical-align:1px}
+  .lbl .r{display:flex;gap:6px}
+  .hint{font-size:12.5px;color:var(--sub);line-height:1.6}
+  .btn{border:0;border-radius:8px;padding:10px 16px;font-weight:700;cursor:pointer;white-space:nowrap}
+  .btn-p{background:var(--brand);color:#fff}
+  .btn-p:disabled{opacity:.55;cursor:wait}
+  .btn-o{background:#fff;border:1px solid var(--line);color:var(--text)}
+  .btn-o:hover{border-color:#cfd4db}
+  .btn-ok{background:var(--ok);color:#fff}
+  .btn-s{padding:5px 10px;font-size:12.5px;border-radius:7px}
+  .btn-red{color:var(--err)}
+  .over{color:var(--err)!important;font-weight:700}
+
+  /* ---------- 작성 화면 ---------- */
+  .layout{display:grid;grid-template-columns:270px minmax(0,1fr);gap:16px;padding:16px 20px;max-width:1280px;margin:0 auto}
+  @media(max-width:860px){.layout{grid-template-columns:1fr}}
+
+  .side{padding:14px;display:flex;flex-direction:column;gap:10px;height:calc(100vh - 88px);position:sticky;top:72px}
+  @media(max-width:860px){.side{height:auto;position:static}}
+  .side-head{display:flex;gap:8px}
+  .side-head input{flex:1}
+  .legend{display:flex;gap:10px;flex-wrap:wrap;font-size:11.5px;color:var(--sub);padding:0 2px}
+  .legend span{display:flex;align-items:center;gap:4px}
+  .dot{width:7px;height:7px;border-radius:50%;background:#dde1e6;display:inline-block;flex:none}
+  .dot.auto.f{background:var(--auto)}.dot.club.f{background:var(--club)}.dot.career.f{background:var(--career)}
+  .dot.pe.f{background:var(--pe)}.dot.behavior.f{background:var(--behavior)}
+  .classes{overflow:auto;flex:1;margin:0 -4px;padding:0 4px}
+  .cls{border-bottom:1px solid var(--line-2)}
+  .cls-h{width:100%;border:0;background:none;display:grid;grid-template-columns:14px 1fr auto;align-items:center;gap:8px;padding:10px 4px;cursor:pointer;text-align:left}
+  .cls-h:hover{background:var(--bg);border-radius:6px}
+  .cls-h .chev{color:var(--mute);transition:transform .15s;font-size:11px}
+  .cls.open .chev{transform:rotate(90deg)}
+  .cls-h .nm{font-weight:700}
+  .cls-h .nm small{font-weight:500;color:var(--sub);margin-left:6px}
+  .cls-h .meta{font-size:12px;color:var(--sub);display:flex;align-items:center;gap:6px}
+  .bar{width:42px;height:4px;border-radius:2px;background:var(--line-2);overflow:hidden}
+  .bar i{display:block;height:100%;background:var(--brand)}
+  .cls-body{display:none;padding:0 0 8px 18px}
+  .cls.open .cls-body{display:block}
+  .stu{display:flex;align-items:center;justify-content:space-between;padding:6px 10px;border-radius:7px;cursor:pointer}
+  .stu:hover{background:var(--bg)}
+  .stu.on{background:var(--brand-soft);color:var(--brand);font-weight:700}
+  .stu .id{font-variant-numeric:tabular-nums;letter-spacing:.02em}
+  .stu .dots{display:flex;gap:3px}
+  .side-empty{color:var(--sub);text-align:center;padding:30px 0;font-size:13px;line-height:1.7}
+
+  .main{padding:22px 24px;min-height:calc(100vh - 88px)}
+  .placeholder{height:100%;min-height:360px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--sub);gap:6px;text-align:center}
+  .placeholder b{color:var(--text)}
+  .who{display:flex;align-items:baseline;gap:10px;margin-bottom:16px}
+  .who .id{font-size:24px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:.02em}
+  .who .lb{color:var(--sub)}
+  .tabs{display:flex;gap:2px;border-bottom:1px solid var(--line);margin-bottom:20px;overflow-x:auto}
+  .tab{border:0;background:none;padding:10px 14px;font-weight:600;color:var(--sub);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap;display:flex;align-items:center;gap:6px}
+  .tab:hover{color:var(--text)}
+  .tab.on{color:var(--text);border-bottom-color:var(--text)}
+  .block{margin-bottom:20px}
+  .chips{display:flex;flex-wrap:wrap;gap:6px}
+  .chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 12px;cursor:pointer;font-size:13.5px;user-select:none;transition:all .12s}
+  .chip:hover{border-color:#cfd4db}
+  .chip.on{background:var(--brand);border-color:var(--brand);color:#fff}
+  .chip small{color:var(--mute);margin-left:5px;font-size:12px}
+  .chip.on small{color:rgba(255,255,255,.75)}
+  .kgrp{display:grid;grid-template-columns:72px 1fr;gap:8px;align-items:start;margin-bottom:8px}
+  .kgrp .gt{font-size:12.5px;color:var(--sub);padding-top:6px}
+  .opts{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}
+  .opts .hint{margin-top:4px}
+  #genBtn{width:100%;padding:13px;font-size:15px}
+  .result{margin-top:20px;display:none;border:1px solid var(--line);border-radius:var(--r);padding:16px;background:#fcfcfd}
+  .result textarea{background:#fff}
+  .count{display:flex;justify-content:space-between;font-size:12.5px;color:var(--sub);margin:8px 0 12px}
+  .tools{display:flex;flex-wrap:wrap;gap:6px;justify-content:space-between}
+  .tools .g{display:flex;flex-wrap:wrap;gap:6px}
+  .saved{margin-top:28px}
+  .saved h3{font-size:13px;font-weight:700;margin:0 0 6px}
+  .rec{display:grid;grid-template-columns:170px 1fr;gap:12px;padding:12px 0;border-top:1px solid var(--line-2)}
+  .rec .c{font-size:13px;font-weight:700}
+  .rec .c small{display:block;font-weight:500;color:var(--sub);font-size:12px;margin-top:2px}
+  .rec p{margin:0;font-size:14px;line-height:1.75}
+  .notice{background:#fff8eb;border:1px solid #fde3b4;color:#8a5a00;border-radius:8px;padding:10px 12px;font-size:13px;margin-bottom:16px}
+
+  /* ---------- 모아보기 ---------- */
+  .ov{max-width:1280px;margin:0 auto;padding:16px 20px;display:none}
+  .ov .panel{padding:16px 18px}
+  .ov-bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:6px}
+  .ov-bar select{width:auto;min-width:150px}
+  .ov-bar .sum{margin-left:6px;color:var(--sub);font-size:13.5px}
+  .ov-bar .sum b{color:var(--text)}
+  .ov-bar .sp{flex:1}
+  .ov .hint{margin-bottom:12px}
+  .tbl-wrap{max-height:calc(100vh - 220px);overflow:auto;border-top:1px solid var(--line)}
+  table{width:100%;border-collapse:collapse}
+  th{font-size:12px;font-weight:600;color:var(--sub);text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);position:sticky;top:0;background:#fff;z-index:1}
+  td{padding:10px 8px;border-bottom:1px solid var(--line-2);vertical-align:top}
+  td.id{width:76px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--brand);cursor:pointer;padding-top:18px}
+  td.id:hover{text-decoration:underline}
+  td.b{width:120px;font-size:12px;color:var(--sub);padding-top:18px;font-variant-numeric:tabular-nums}
+  td.a{width:120px;padding-top:14px;text-align:right;white-space:nowrap}
+  td textarea{border-color:transparent;background:transparent;padding:8px 10px;font-size:14px;min-height:44px}
+  td textarea:hover{background:var(--bg)}
+  td textarea:focus{background:#fff;border-color:var(--brand)}
+  tr.miss textarea{background:#fff8ef}
+  tr.dirty textarea{border-color:var(--warn);background:#fff}
+
+  /* ---------- 모달 ---------- */
+  .modal{position:fixed;inset:0;background:rgba(17,24,39,.4);display:none;align-items:center;justify-content:center;padding:16px;z-index:20}
+  .modal.show{display:flex}
+  .dlg{background:#fff;border-radius:14px;width:100%;max-width:480px;max-height:92vh;overflow:auto;padding:22px}
+  .dlg h3{margin:0 0 16px;font-size:16px;display:flex;justify-content:space-between;align-items:center}
+  .field{margin-bottom:14px}
+  .field>label{display:block;font-size:12.5px;font-weight:600;color:var(--sub);margin-bottom:6px}
+  .dlg-foot{display:flex;gap:8px;justify-content:flex-end;margin-top:18px}
+  .grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+  .mtabs{display:grid;grid-template-columns:repeat(3,1fr);background:var(--bg);border-radius:9px;padding:3px;margin-bottom:14px}
+  .mtabs button{border:0;background:none;padding:7px;border-radius:7px;font-weight:600;font-size:13px;color:var(--sub);cursor:pointer}
+  .mtabs button.on{background:#fff;color:var(--text);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+  .pane{display:none}.pane.on{display:block}
+  .preview{background:var(--bg);border-radius:8px;padding:10px 12px;font-size:13px;margin:12px 0;line-height:1.7}
+  .set-row{display:grid;grid-template-columns:1fr 110px 56px;gap:8px;align-items:center;margin-bottom:6px;font-size:13.5px}
+  .set-row .hint{text-align:right}
+  .act-it{display:grid;grid-template-columns:1fr auto;gap:10px;padding:10px 0;border-top:1px solid var(--line-2)}
+  .act-it small{color:var(--sub)}
+  .check{display:flex;gap:8px;align-items:center;font-size:13px}
+  .check input{width:auto}
+
+  .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#191f28;color:#fff;padding:10px 18px;border-radius:9px;font-size:13.5px;display:none;z-index:30}
+  .spin{display:inline-block;width:14px;height:14px;border:2px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:rot .8s linear infinite;vertical-align:-2px;margin-right:8px}
+  @keyframes rot{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+
+<div class="top">
+  <div class="brand">생기부 도우미</div>
+  <div class="seg">
+    <button id="navWrite" class="on" onclick="showView('write')">작성</button>
+    <button id="navOv" onclick="showView('ov')">모아보기</button>
+  </div>
+  <div class="sp"></div>
+  <button class="tbtn" id="refreshBtn" onclick="refresh()" title="시트의 최신 내용 다시 불러오기">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>새로고침
+  </button>
+  <button class="tbtn" onclick="openSettings()">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>설정
+  </button>
+</div>
+
+<!-- ================= 작성 ================= -->
+<div class="layout" id="writeView">
+  <aside class="panel side">
+    <div class="side-head">
+      <input id="fSearch" placeholder="학번 검색" inputmode="numeric" oninput="renderSide()">
+      <button class="btn btn-o btn-s" onclick="openImport()">＋ 등록</button>
+    </div>
+    <div class="legend" id="legend"></div>
+    <div class="classes" id="classes"></div>
+  </aside>
+
+  <main class="panel main">
+    <div class="placeholder" id="placeholder">
+      <b>학급을 펼쳐 학번을 고르세요</b>
+      <span class="hint">학생이 없으면 왼쪽 위 ＋ 등록에서 학번을 넣거나 엑셀 파일을 올리세요.</span>
+    </div>
+
+    <div id="editor" style="display:none">
+      <div class="notice" id="keyNotice" style="display:none">Gemini API 키가 아직 없습니다. 오른쪽 위 설정에서 등록하세요.</div>
+      <div class="who"><span class="id num" id="whoId"></span><span class="lb" id="whoLb"></span></div>
+      <div class="tabs" id="tabs"></div>
+
+      <div class="block">
+        <div class="lbl"><span><span class="n">1</span>참여 활동</span>
+          <span class="r"><button class="btn btn-o btn-s" onclick="openActManage()">관리</button><button class="btn btn-o btn-s" onclick="openActForm()">＋ 활동 등록</button></span>
+        </div>
+        <div class="chips" id="actArea"></div>
+      </div>
+
+      <div class="block">
+        <div class="lbl"><span><span class="n">2</span>관찰 키워드</span></div>
+        <div id="chipArea"></div>
+      </div>
+
+      <div class="block">
+        <div class="lbl"><span><span class="n">3</span>교사 메모</span><span class="hint">관찰한 장면, 구체적 사례</span></div>
+        <textarea id="memo" rows="3" placeholder="예) 처음엔 서브가 네트를 넘기지 못했으나 점심시간마다 연습해 학급대항전에서 서브 득점함. 팀원 실수에 먼저 격려함."></textarea>
+      </div>
+
+      <div class="opts">
+        <div>
+          <div class="lbl">목표 분량 (NEIS 바이트)</div>
+          <input type="number" class="num" id="target" min="300" max="4500" step="50" oninput="updateCount()">
+          <div class="hint" id="targetHint"></div>
+        </div>
+        <div>
+          <div class="lbl">문체</div>
+          <select id="tone">
+            <option value="">기본 — 구체적이고 자연스럽게</option>
+            <option value="concise">담백하고 간결하게</option>
+            <option value="detailed">장면 묘사를 자세히</option>
+            <option value="growth">성장 과정 강조</option>
+          </select>
+        </div>
+      </div>
+
+      <button class="btn btn-p" id="genBtn" onclick="generate()">문장 생성</button>
+
+      <div class="result" id="result">
+        <textarea id="out" rows="7" oninput="updateCount()"></textarea>
+        <div class="count num"><span id="byt"></span><span id="cnt"></span></div>
+        <div class="tools">
+          <div class="g">
+            <button class="btn btn-o btn-s rf" onclick="refine('더 짧고 간결하게 줄여 줘.')">더 짧게</button>
+            <button class="btn btn-o btn-s rf" onclick="refine('같은 사실 안에서 행동과 변화가 더 구체적으로 드러나게 다듬어 줘.')">더 구체적으로</button>
+            <button class="btn btn-o btn-s rf" onclick="refine('반복되는 표현과 어미를 다양하게 바꿔 줘.')">표현 다양하게</button>
+            <button class="btn btn-o btn-s rf" onclick="customRefine()">직접 요청</button>
+            <button class="btn btn-o btn-s rf" onclick="generate()">다시 생성</button>
+          </div>
+          <div class="g">
+            <button class="btn btn-o btn-s" onclick="copyText($('out').value)">복사</button>
+            <button class="btn btn-ok btn-s" onclick="save()">저장</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="saved" id="saved"></div>
+    </div>
+  </main>
+</div>
+
+<!-- ================= 모아보기 ================= -->
+<div class="ov" id="ovView">
+  <div class="panel">
+    <div class="ov-bar">
+      <select id="oCat" onchange="renderOverview()"></select>
+      <select id="oCls" onchange="renderOverview()"></select>
+      <span class="sum num" id="oSum"></span>
+      <div class="sp"></div>
+      <button class="btn btn-o btn-s" onclick="copyAll(false)">문장만 전체 복사</button>
+      <button class="btn btn-o btn-s" onclick="copyAll(true)">학번+문장 복사 (엑셀용)</button>
+    </div>
+    <div class="hint">칸을 눌러 바로 고친 뒤 저장을 누르세요. 학번을 누르면 작성 화면으로 이동합니다. 옅은 주황색 칸은 아직 작성하지 않은 학생입니다.</div>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>학번</th><th>문장</th><th>분량</th><th></th></tr></thead>
+        <tbody id="oBody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- 설정 -->
+<div class="modal" id="settings">
+  <div class="dlg">
+    <h3>설정</h3>
+    <div class="field">
+      <label>Gemini API 키 (바꿀 때만 입력)</label>
+      <input id="sKey" type="password" placeholder="AIza…">
+    </div>
+    <div class="field">
+      <label>모델 이름</label>
+      <input id="sModel" placeholder="gemini-3.5-flash">
+    </div>
+    <div class="field">
+      <label>항목별 최대 분량 (바이트 · 한글 1자 = 3바이트)</label>
+      <div id="sMax"></div>
+      <button class="btn btn-o btn-s" style="margin-top:6px" onclick="resetBytes()">기본값으로 (행특 900, 나머지 1500)</button>
+    </div>
+    <div class="dlg-foot">
+      <button class="btn btn-o" onclick="closeModal('settings')">취소</button>
+      <button class="btn btn-p" onclick="saveSettingsUI()">저장</button>
+    </div>
+  </div>
+</div>
+
+<!-- 활동 등록/수정 -->
+<div class="modal" id="actForm">
+  <div class="dlg">
+    <h3 id="actFormTitle">활동 등록</h3>
+    <div class="field"><label>항목</label><select id="aCat"></select></div>
+    <div class="field"><label>활동명</label><input id="aName" placeholder="예) 학급대항전, 남자배구부, 진로 직업 체험의 날"></div>
+    <div class="field"><label>시기</label><input id="aPeriod" placeholder="예) 2026.10. / 2026.3.~12."></div>
+    <div class="field"><label>활동 내용 (학생 공통 설명 — AI가 배경으로 참고)</label>
+      <textarea id="aDesc" rows="3" placeholder="예) 학급별 피구·줄다리기 경기를 학생 자치회 주관으로 준비하고 운영함."></textarea></div>
+    <div class="dlg-foot">
+      <button class="btn btn-o" onclick="closeModal('actForm')">취소</button>
+      <button class="btn btn-p" onclick="saveAct()">저장</button>
+    </div>
+  </div>
+</div>
+
+<!-- 활동 관리 -->
+<div class="modal" id="actManage">
+  <div class="dlg">
+    <h3><span id="actManageTitle">활동 관리</span><button class="btn btn-o btn-s" onclick="closeModal('actManage')">닫기</button></h3>
+    <div id="actList"></div>
+  </div>
+</div>
+
+<!-- 학생 등록 -->
+<div class="modal" id="import">
+  <div class="dlg">
+    <h3>학생 등록<button class="btn btn-o btn-s" onclick="closeModal('import')">닫기</button></h3>
+    <div class="hint" style="margin-bottom:14px">학번 5자리 = 학년 1 + 반 2 + 번호 2 (예: <b>20315</b> = 2학년 3반 15번). 4자리(2315)도 읽습니다.</div>
+    <div class="mtabs">
+      <button class="on" data-p="pType" onclick="importTab(this)">직접 입력</button>
+      <button data-p="pFile" onclick="importTab(this)">엑셀 파일</button>
+      <button data-p="pClass" onclick="importTab(this)">반 단위</button>
+    </div>
+
+    <div class="pane on" id="pType">
+      <textarea id="iText" rows="6" class="num" placeholder="한 줄에 하나씩, 또는 쉼표·띄어쓰기로 구분&#10;20301&#10;20302&#10;범위도 가능: 20301-20330" oninput="setPending(parseIdText(this.value))"></textarea>
+      <div class="hint" style="margin-top:6px">엑셀에서 학번 열을 복사해 붙여넣어도 됩니다.</div>
+    </div>
+
+    <div class="pane" id="pFile">
+      <input type="file" id="iFile" accept=".xlsx,.xls,.csv" onchange="readExcel(this.files[0])">
+      <div class="hint" style="margin-top:6px">첫 줄에 <b>학번</b> 제목이 있는 열을 읽습니다. 제목이 없으면 파일 안의 5자리 학번을 모두 찾습니다. (.xlsx · .xls · .csv)</div>
+    </div>
+
+    <div class="pane" id="pClass">
+      <div class="grid3">
+        <div class="field"><label>학년</label><input id="cGrade" type="number" value="2" min="1" max="6" oninput="classPending()"></div>
+        <div class="field"><label>반</label><input id="cClass" type="number" value="1" min="1" oninput="classPending()"></div>
+        <div class="field"><label>인원</label><input id="cCount" type="number" value="28" min="1" max="60" oninput="classPending()"></div>
+      </div>
+      <div class="hint">예) 2학년 1반 28명 → 20101 ~ 20128</div>
+    </div>
+
+    <div class="preview num" id="iPreview">학번을 입력하거나 파일을 고르세요.</div>
+    <label class="check"><input type="checkbox" id="iReplace"> 기존 명단을 모두 지우고 새로 등록</label>
+    <div class="dlg-foot">
+      <button class="btn btn-o btn-red" onclick="doDeleteStudents()">명단에서 빼기</button>
+      <button class="btn btn-p" onclick="doImport()">등록</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ================= 데이터 =================
+let D = <?!= initJson ?>;   // 서버가 페이지와 함께 보낸 첫 데이터
+const SHORT = {auto:'자율', club:'동아리', career:'진로', pe:'세특', behavior:'행특'};
+let CATS = {};              // code → {name, maxBytes}
+let cur = null;             // 선택 학생
+let cat = 'auto';           // 선택 항목
+const selKw = {}, selAct = {};
+let lastInput = null, editingAct = null, pending = [], ovRows = [];
+let openCls = new Set(loadLocal('openCls', []));
+
+const $ = id => document.getElementById(id);
+const codes = () => D.categories.map(c => c.code);
+const clsKey = s => s.grade + '-' + s.cls;
+const bytesOf = t => { let b = 0; for (const ch of String(t)) b += ch === '\n' ? 2 : (ch.charCodeAt(0) > 127 ? 3 : 1); return b; };
+const recOf = (id, c) => (D.records[id] || {})[c];
+
+function applyData(){
+  CATS = {}; D.categories.forEach(c => CATS[c.code] = c);
+  if (!CATS[cat]) cat = codes()[0];
+  codes().forEach(k => { selKw[k] = selKw[k] || new Set(); selAct[k] = selAct[k] || new Set(); });
+  $('legend').innerHTML = codes().map(k => `<span><i class="dot ${k} f"></i>${SHORT[k] || CATS[k].name}</span>`).join('');
+  $('keyNotice').style.display = D.hasKey ? 'none' : 'block';
+  if (cur) { cur = D.students.find(s => s.id === cur.id) || null; if (!cur) showPlaceholder(); }
+  if (!openCls.size && D.students.length) openCls.add(clsKey(D.students[0]));
+  fillOvSelects();
+  renderSide();
+  if (cur) { renderTabs(); renderActs(); renderChips(); renderSaved(); }
+  if ($('ovView').style.display === 'block') renderOverview();
+}
+
+function refresh(){
+  const b = $('refreshBtn'); b.classList.add('spinning');
+  google.script.run.withSuccessHandler(d => {
+    b.classList.remove('spinning'); D = d; applyData(); toast('최신 내용으로 불러왔습니다.');
+  }).withFailureHandler(e => { b.classList.remove('spinning'); err(e); }).getInitData();
+}
+
+// ================= 왼쪽: 학급별 학생 =================
+function renderSide(){
+  const q = $('fSearch').value.trim();
+  const list = D.students.filter(s => !q || s.id.includes(q));
+  const groups = [];
+  list.forEach(s => {
+    const k = clsKey(s);
+    if (!groups.length || groups[groups.length - 1].k !== k) groups.push({k, g: s.grade, c: s.cls, items: []});
+    groups[groups.length - 1].items.push(s);
+  });
+  if (!groups.length) {
+    $('classes').innerHTML = `<div class="side-empty">${q ? '검색 결과가 없습니다.' : '등록된 학생이 없습니다.<br>＋ 등록을 눌러 추가하세요.'}</div>`;
+    return;
+  }
+  $('classes').innerHTML = groups.map(gr => {
+    const open = q || openCls.has(gr.k);
+    const done = gr.items.filter(s => recOf(s.id, cat)).length;
+    const pct = Math.round(done / gr.items.length * 100);
+    return `<div class="cls ${open ? 'open' : ''}">
+      <button class="cls-h" onclick="toggleCls('${gr.k}')">
+        <span class="chev">▶</span>
+        <span class="nm">${gr.g}-${gr.c}<small>${gr.items.length}명</small></span>
+        <span class="meta num" title="${CATS[cat].name} 작성 현황">${done}/${gr.items.length}<span class="bar"><i style="width:${pct}%"></i></span></span>
+      </button>
+      <div class="cls-body">${open ? gr.items.map(stuRow).join('') : ''}</div>
+    </div>`;
+  }).join('');
+}
+
+function stuRow(s){
+  const r = D.records[s.id] || {};
+  return `<div class="stu ${cur && cur.id === s.id ? 'on' : ''}" onclick="pick('${s.id}')">
+    <span class="id">${s.id}</span><span class="dots">${codes().map(k => `<i class="dot ${k} ${r[k] ? 'f' : ''}"></i>`).join('')}</span></div>`;
+}
+
+function toggleCls(k){
+  openCls.has(k) ? openCls.delete(k) : openCls.add(k);
+  saveLocal('openCls', [...openCls]);
+  renderSide();
+}
+
+// ================= 작성 =================
+function pick(id){
+  const s = D.students.find(x => x.id === id);
+  if (!s) return;
+  cur = s;
+  openCls.add(clsKey(s));
+  codes().forEach(k => { selKw[k].clear(); selAct[k].clear(); });
+  $('memo').value = '';
+  $('result').style.display = 'none';
+  $('placeholder').style.display = 'none';
+  $('editor').style.display = 'block';
+  $('whoId').textContent = s.id;
+  $('whoLb').textContent = `${s.grade}학년 ${s.cls}반 ${s.num}번`;
+  renderTabs(); renderActs(); renderChips(); renderSide(); renderSaved();
+}
+
+function showPlaceholder(){ $('editor').style.display = 'none'; $('placeholder').style.display = 'flex'; }
+
+function renderTabs(){
+  $('tabs').innerHTML = codes().map(k =>
+    `<button class="tab ${k === cat ? 'on' : ''}" onclick="setCat('${k}')"><i class="dot ${k} ${cur && recOf(cur.id, k) ? 'f' : ''}"></i>${CATS[k].name}</button>`
+  ).join('');
+  $('target').value = CATS[cat].maxBytes;
+  updateTargetHint();
+}
+
+function setCat(k){
+  cat = k; $('result').style.display = 'none';
+  renderTabs(); renderActs(); renderChips(); renderSide();
+}
+
+function renderActs(){
+  const list = D.activities[cat] || [];
+  $('actArea').innerHTML = list.map(a =>
+    `<span class="chip ${selAct[cat].has(a.id) ? 'on' : ''}" title="${esc(a.desc)}" onclick="toggleSel(this, selAct, '${a.id}')">${esc(a.name)}${a.period ? `<small>${esc(a.period)}</small>` : ''}</span>`
+  ).join('') || '<span class="hint">등록된 활동이 없습니다. ＋ 활동 등록으로 추가하세요.</span>';
+}
+
+function renderChips(){
+  const groups = D.keywords[cat] || [];
+  $('chipArea').innerHTML = groups.map(g => `
+    <div class="kgrp"><div class="gt">${esc(g.group)}</div><div class="chips">
+      ${g.items.map(it => `<span class="chip ${selKw[cat].has(it) ? 'on' : ''}" data-v="${esc(it)}" onclick="toggleSel(this, selKw, this.dataset.v)">${esc(it)}</span>`).join('')}
+    </div></div>`).join('') || '<div class="hint">키워드 시트에 이 항목의 키워드를 추가하면 여기에 나옵니다.</div>';
+}
+
+function toggleSel(el, store, v){
+  const s = store[cat];
+  s.has(v) ? s.delete(v) : s.add(v);
+  el.classList.toggle('on');
+}
+
+function payload(extra){
+  return Object.assign({
+    category: cat, activityIds: [...selAct[cat]], keywords: [...selKw[cat]], memo: $('memo').value.trim(),
+    targetBytes: $('target').value, tone: $('tone').value
+  }, extra || {});
+}
+
+function generate(){
+  const p = payload();
+  if (!p.activityIds.length && !p.keywords.length && !p.memo) return toast('활동·키워드를 고르거나 메모를 적어 주세요.');
+  lastInput = p;
+  busy(true);
+  google.script.run.withSuccessHandler(show).withFailureHandler(err).generateRecord(p);
+}
+
+function refine(instruction){
+  const prev = $('out').value.trim();
+  if (!prev) return;
+  busy(true);
+  google.script.run.withSuccessHandler(show).withFailureHandler(err).generateRecord(payload({previous: prev, instruction}));
+}
+
+function customRefine(){
+  const ins = prompt('어떻게 고칠까요? (예: 리더십 부분을 앞으로, 마지막 문장을 성장 가능성으로 마무리)');
+  if (ins) refine(ins);
+}
+
+function show(r){
+  busy(false);
+  $('result').style.display = 'block';
+  $('out').value = r.text;
+  updateCount();
+}
+
+function updateTargetHint(){
+  const b = Number($('target').value) || 0;
+  $('targetHint').textContent = `한글 약 ${Math.floor(b / 3)}자 · 공백 포함 약 ${Math.floor(b / 2.75)}자`;
+}
+
+function updateCount(){
+  updateTargetHint();
+  const t = $('out').value, max = Number($('target').value) || CATS[cat].maxBytes, b = bytesOf(t);
+  $('byt').innerHTML = `<span class="${b > max ? 'over' : ''}">${b}</span> / ${max} 바이트`;
+  $('cnt').textContent = `${t.length}자 (공백 포함)`;
+}
+
+// 저장: 화면을 먼저 바꾸고 서버에는 뒤에서 기록 (기다리지 않음)
+function save(){
+  const text = $('out').value.trim();
+  if (!text) return;
+  const p = lastInput || payload();
+  const actNames = (D.activities[cat] || []).filter(a => p.activityIds.includes(a.id)).map(a => a.name);
+  persist(cur.id, cat, text, {keywords: p.keywords, memo: p.memo, activities: actNames});
+}
+
+function persist(id, c, text, meta, onDone){
+  const prev = recOf(id, c);
+  (D.records[id] = D.records[id] || {})[c] = {t: text, u: '저장 중'};
+  afterRecordChange();
+  google.script.run.withSuccessHandler(u => {
+    D.records[id][c].u = u;
+    toast(`${id} ${CATS[c].name} 저장했습니다.`);
+    if (cur && cur.id === id) renderSaved();
+    onDone && onDone(u);
+  }).withFailureHandler(e => {
+    if (prev) D.records[id][c] = prev; else delete D.records[id][c];
+    afterRecordChange(); err(e);
+  }).saveRecord(Object.assign({id, category: c, text}, meta || {keepMeta: true}));
+}
+
+function afterRecordChange(){
+  renderSide();
+  if (cur) { renderTabs(); renderSaved(); }
+}
+
+function renderSaved(){
+  if (!cur) return;
+  const r = D.records[cur.id] || {};
+  const items = codes().filter(k => r[k]);
+  $('saved').innerHTML = items.length ? '<h3>저장된 기록</h3>' + items.map(k => `
+    <div class="rec"><div class="c">${CATS[k].name}<small class="num">${bytesOf(r[k].t)} 바이트 · ${r[k].u}</small></div>
+    <p>${esc(r[k].t)}</p></div>`).join('') : '';
+}
+
+// ================= 모아보기 (서버 왕복 없이 바로 표시) =================
+function showView(v){
+  $('writeView').style.display = v === 'write' ? '' : 'none';
+  $('ovView').style.display = v === 'ov' ? 'block' : 'none';
+  $('navWrite').classList.toggle('on', v === 'write');
+  $('navOv').classList.toggle('on', v === 'ov');
+  if (v === 'ov') {
+    $('oCat').value = cat;
+    if (cur) $('oCls').value = clsKey(cur);
+    renderOverview();
+  }
+}
+
+function fillOvSelects(){
+  const c = $('oCat').value, k = $('oCls').value;
+  $('oCat').innerHTML = codes().map(x => `<option value="${x}">${CATS[x].name}</option>`).join('');
+  const classes = [...new Set(D.students.map(clsKey))];
+  $('oCls').innerHTML = '<option value="">전체 학급</option>' + classes.map(x => `<option value="${x}">${x}반</option>`).join('');
+  $('oCat').value = c || cat; $('oCls').value = classes.includes(k) ? k : '';
+}
+
+function renderOverview(){
+  const c = $('oCat').value, k = $('oCls').value, max = CATS[c].maxBytes;
+  ovRows = D.students.filter(s => !k || clsKey(s) === k).map(s => {
+    const r = recOf(s.id, c);
+    return {id: s.id, text: r ? r.t : '', u: r ? r.u : ''};
+  });
+  updateOvSum();
+  $('oBody').innerHTML = ovRows.map((r, i) => `
+    <tr id="or${i}" class="${r.text ? '' : 'miss'}">
+      <td class="id" onclick="goWrite('${r.id}')">${r.id}</td>
+      <td><textarea id="ot${i}" rows="${Math.max(2, Math.ceil(r.text.length / 75))}" placeholder="미작성" oninput="ovEdit(${i})">${esc(r.text)}</textarea></td>
+      <td class="b" id="ob${i}">${bytesHtml(bytesOf(r.text), max)}${r.u ? `<br>${r.u}` : ''}</td>
+      <td class="a"><button class="btn btn-o btn-s" onclick="copyText($('ot${i}').value)">복사</button> <button class="btn btn-o btn-s" onclick="ovSave(${i})">저장</button></td>
+    </tr>`).join('') || '<tr><td colspan="4" class="side-empty">해당하는 학생이 없습니다.</td></tr>';
+}
+
+function updateOvSum(){
+  const c = $('oCat').value;
+  $('oSum').innerHTML = `작성 <b>${ovRows.filter(r => r.text).length}</b> / ${ovRows.length}명`;
+}
+
+function bytesHtml(b, max){ return `<span class="${b > max ? 'over' : ''}">${b}</span> / ${max}`; }
+
+function ovEdit(i){
+  const max = CATS[$('oCat').value].maxBytes;
+  $('or' + i).classList.add('dirty');
+  $('ob' + i).innerHTML = bytesHtml(bytesOf($('ot' + i).value), max) + '<br>수정됨';
+}
+
+function ovSave(i){
+  const c = $('oCat').value, r = ovRows[i], text = $('ot' + i).value.trim();
+  if (!text) return toast('빈 문장은 저장하지 않습니다.');
+  r.text = text;
+  $('or' + i).classList.remove('dirty', 'miss');
+  $('ob' + i).innerHTML = bytesHtml(bytesOf(text), CATS[c].maxBytes) + '<br>저장 중';
+  updateOvSum();
+  persist(r.id, c, text, null, u => { if ($('ob' + i)) $('ob' + i).innerHTML = bytesHtml(bytesOf(text), CATS[c].maxBytes) + '<br>' + u; });
+}
+
+function copyAll(withId){
+  const rows = ovRows.map((r, i) => ({id: r.id, text: $('ot' + i).value.trim()}));
+  const txt = withId
+    ? '학번\t' + CATS[$('oCat').value].name + '\n' + rows.map(r => `${r.id}\t${r.text}`).join('\n')
+    : rows.filter(r => r.text).map(r => r.text).join('\n');
+  copyText(txt, withId ? '엑셀에 붙여넣으면 학번·문장 두 칸으로 들어갑니다.' : null);
+}
+
+function goWrite(id){
+  cat = $('oCat').value;
+  showView('write');
+  pick(id);
+}
+
+// ================= 활동 =================
+function openActForm(a){
+  editingAct = a || null;
+  $('actFormTitle').textContent = a ? '활동 수정' : '활동 등록';
+  $('aCat').innerHTML = codes().map(k => `<option value="${k}">${CATS[k].name}</option>`).join('');
+  $('aCat').value = a ? a.category : cat;
+  $('aName').value = a ? a.name : '';
+  $('aPeriod').value = a ? a.period : '';
+  $('aDesc').value = a ? a.desc : '';
+  openModal('actForm');
+  setTimeout(() => $('aName').focus(), 50);
+}
+
+function saveAct(){
+  const a = {id: editingAct ? editingAct.id : '', category: $('aCat').value,
+    name: $('aName').value.trim(), period: $('aPeriod').value.trim(), desc: $('aDesc').value.trim()};
+  if (!a.name) return toast('활동명을 입력하세요.');
+  google.script.run.withSuccessHandler(list => {
+    D.activities = list;
+    closeModal('actForm'); toast(editingAct ? '수정했습니다.' : '등록했습니다.');
+    renderActs();
+    if ($('actManage').classList.contains('show')) renderActManage();
+  }).withFailureHandler(err).saveActivity(a);
+}
+
+function openActManage(){ renderActManage(); openModal('actManage'); }
+
+function renderActManage(){
+  $('actManageTitle').textContent = CATS[cat].name + ' 활동';
+  const list = D.activities[cat] || [];
+  $('actList').innerHTML = list.map((a, i) => `
+    <div class="act-it"><div><b>${esc(a.name)}</b> <small>${esc(a.period)}</small><div class="hint">${esc(a.desc)}</div></div>
+    <div><button class="btn btn-o btn-s" onclick="openActForm(Object.assign({category:'${cat}'}, D.activities['${cat}'][${i}]))">수정</button>
+    <button class="btn btn-o btn-s btn-red" onclick="delAct(${i})">삭제</button></div></div>`
+  ).join('') || '<div class="hint">등록된 활동이 없습니다.</div>';
+}
+
+function delAct(i){
+  const a = D.activities[cat][i];
+  if (!confirm(`'${a.name}' 활동을 삭제할까요?`)) return;
+  google.script.run.withSuccessHandler(list => {
+    D.activities = list;
+    codes().forEach(k => selAct[k].delete(a.id));
+    renderActs(); renderActManage(); toast('삭제했습니다.');
+  }).withFailureHandler(err).deleteActivity(a.id);
+}
+
+// ================= 학생 등록 =================
+function openImport(){
+  $('iText').value = ''; $('iFile').value = ''; $('iReplace').checked = false;
+  setPending([]);
+  openModal('import');
+}
+
+function importTab(btn){
+  document.querySelectorAll('.mtabs button').forEach(b => b.classList.toggle('on', b === btn));
+  document.querySelectorAll('.pane').forEach(p => p.classList.toggle('on', p.id === btn.dataset.p));
+  if (btn.dataset.p === 'pClass') classPending();
+  else if (btn.dataset.p === 'pType') setPending(parseIdText($('iText').value));
+  else { setPending([]); loadXlsx(); }
+}
+
+function validId(s){
+  s = String(s).replace(/\D/g, '');
+  if (s.length === 5) { const g = +s[0], c = +s.slice(1, 3), n = +s.slice(3); return g >= 1 && g <= 6 && c >= 1 && n >= 1 ? s : null; }
+  if (s.length === 4) { const g = +s[0], c = +s[1], n = +s.slice(2); return g >= 1 && g <= 6 && c >= 1 && n >= 1 ? s[0] + '0' + s.slice(1) : null; }
+  return null;
+}
+
+function parseIdText(text){
+  const out = [];
+  text = text.replace(/(\d{4,5})\s*[-~]\s*(\d{4,5})/g, (m, a, b) => {
+    const A = validId(a), B = validId(b);
+    if (A && B && A.slice(0, 3) === B.slice(0, 3)) for (let n = +A.slice(3); n <= +B.slice(3); n++) out.push(A.slice(0, 3) + ('0' + n).slice(-2));
+    return ' ';
+  });
+  (text.match(/\d+/g) || []).forEach(t => { const v = validId(t); if (v) out.push(v); });
+  return out;
+}
+
+// 엑셀 읽기 도구는 필요할 때만 불러옴 (첫 화면 속도)
+let xlsxLoading = null;
+function loadXlsx(){
+  if (window.XLSX) return Promise.resolve();
+  return xlsxLoading = xlsxLoading || new Promise((ok, no) => {
+    const s = document.createElement('script');
+    s.src = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
+    s.onload = ok; s.onerror = () => { xlsxLoading = null; no(); };
+    document.head.appendChild(s);
+  });
+}
+
+function readExcel(file){
+  if (!file) return;
+  $('iPreview').textContent = '파일을 읽는 중…';
+  loadXlsx().then(() => {
+    const fr = new FileReader();
+    fr.onload = e => {
+      try {
+        const wb = XLSX.read(new Uint8Array(e.target.result), {type: 'array'});
+        const ids = [];
+        wb.SheetNames.forEach(name => {
+          const rows = XLSX.utils.sheet_to_json(wb.Sheets[name], {header: 1, raw: false, defval: ''});
+          let hr = -1, hc = -1;
+          for (let r = 0; r < Math.min(rows.length, 15) && hc < 0; r++)
+            rows[r].forEach((v, c) => { if (hc < 0 && String(v).replace(/\s/g, '').includes('학번')) { hr = r; hc = c; } });
+          if (hc >= 0) { for (let r = hr + 1; r < rows.length; r++) { const v = validId(rows[r][hc]); if (v) ids.push(v); } }
+          else rows.forEach(row => row.forEach(v => { const t = String(v).trim(); if (/^\d{5}$/.test(t)) { const x = validId(t); if (x) ids.push(x); } }));
+        });
+        setPending(ids);
+        if (!ids.length) toast('파일에서 학번을 찾지 못했습니다.');
+      } catch (ex) { setPending([]); toast('파일을 읽지 못했습니다: ' + ex.message); }
+    };
+    fr.readAsArrayBuffer(file);
+  }).catch(() => { setPending([]); toast('엑셀 읽기 도구를 불러오지 못했습니다. 학번 열을 복사해 직접 입력에 붙여넣어 주세요.'); });
+}
+
+function classPending(){
+  const g = +$('cGrade').value, c = +$('cClass').value, n = +$('cCount').value, ids = [];
+  if (g >= 1 && c >= 1 && n >= 1) for (let i = 1; i <= n; i++) ids.push(g + ('0' + c).slice(-2) + ('0' + i).slice(-2));
+  setPending(ids);
+}
+
+function setPending(ids){
+  pending = [...new Set(ids)].sort();
+  if (!pending.length) { $('iPreview').textContent = '학번을 입력하거나 파일을 고르세요.'; return; }
+  const exist = new Set(D.students.map(s => s.id));
+  const isNew = pending.filter(id => !exist.has(id)).length;
+  const byClass = {};
+  pending.forEach(id => { const k = `${id[0]}-${+id.slice(1, 3)}`; byClass[k] = (byClass[k] || 0) + 1; });
+  $('iPreview').innerHTML = `<b>${pending.length}명</b> 인식 · 새 학번 ${isNew}명<br>` +
+    Object.keys(byClass).map(k => `${k}반 ${byClass[k]}명`).join(' · ') +
+    `<div class="hint">${pending.slice(0, 8).join(', ')}${pending.length > 8 ? ' …' : ''}</div>`;
+}
+
+function doImport(){
+  if (!pending.length) return toast('등록할 학번이 없습니다.');
+  const replace = $('iReplace').checked;
+  if (replace && !confirm('기존 학생 명단을 모두 지우고 새로 등록할까요? (저장된 기록은 그대로 남습니다)')) return;
+  pending.forEach(id => openCls.add(id[0] + '-' + (+id.slice(1, 3))));
+  saveLocal('openCls', [...openCls]);
+  google.script.run.withSuccessHandler(list => {
+    D.students = list; closeModal('import'); toast(`등록했습니다 · 전체 ${list.length}명`);
+    applyData();
+  }).withFailureHandler(err).importStudents(pending, replace);
+}
+
+function doDeleteStudents(){
+  const exist = new Set(D.students.map(s => s.id));
+  const targets = pending.filter(id => exist.has(id));
+  if (!targets.length) return toast('명단에 있는 학번이 없습니다.');
+  if (!confirm(`${targets.length}명을 명단에서 뺄까요? (저장된 기록은 남습니다)`)) return;
+  google.script.run.withSuccessHandler(list => {
+    D.students = list; closeModal('import'); toast(`${targets.length}명을 뺐습니다.`);
+    applyData();
+  }).withFailureHandler(err).deleteStudents(targets);
+}
+
+// ================= 설정 =================
+function openSettings(){
+  $('sModel').value = D.model; $('sKey').value = '';
+  renderSetBytes();
+  openModal('settings');
+}
+
+function renderSetBytes(vals){
+  $('sMax').innerHTML = codes().map(k => {
+    const v = vals ? vals[k] : CATS[k].maxBytes;
+    return `<div class="set-row"><span>${CATS[k].name}</span>
+      <input type="number" class="num" step="50" id="max_${k}" value="${v}" oninput="$('mh_${k}').textContent=Math.floor(this.value/3)+'자'">
+      <span class="hint num" id="mh_${k}">${Math.floor(v / 3)}자</span></div>`;
+  }).join('');
+}
+
+function resetBytes(){
+  renderSetBytes({auto: 1500, club: 1500, career: 1500, pe: 1500, behavior: 900});
+}
+
+function saveSettingsUI(){
+  const maxBytes = {};
+  codes().forEach(k => maxBytes[k] = Number($('max_' + k).value) || CATS[k].maxBytes);
+  const key = $('sKey').value.trim();
+  google.script.run.withSuccessHandler(cats => {
+    D.categories = cats; D.model = $('sModel').value.trim() || D.model;
+    if (key) D.hasKey = true;
+    closeModal('settings'); toast('설정을 저장했습니다.');
+    applyData();
+  }).withFailureHandler(err).saveSettings({apiKey: key, model: $('sModel').value, maxBytes});
+}
+
+// ================= 공통 =================
+function copyText(t, msg){
+  if (!t) return toast('복사할 내용이 없습니다.');
+  const ta = document.createElement('textarea');
+  ta.value = t; ta.style.position = 'fixed'; ta.style.opacity = '0';
+  document.body.appendChild(ta); ta.select();
+  let ok = false;
+  try { ok = document.execCommand('copy'); } catch (e) {}
+  document.body.removeChild(ta);
+  if (ok) return toast(msg || '복사했습니다.');
+  if (navigator.clipboard) navigator.clipboard.writeText(t).then(() => toast(msg || '복사했습니다.'), () => toast('복사하지 못했습니다. 직접 선택해 복사하세요.'));
+}
+function openModal(id){ $(id).classList.add('show'); }
+function closeModal(id){ $(id).classList.remove('show'); }
+function busy(on){
+  const b = $('genBtn'); b.disabled = on;
+  b.innerHTML = on ? '<span class="spin"></span>작성 중…' : '문장 생성';
+  document.querySelectorAll('.rf').forEach(x => x.disabled = on);
+}
+function err(e){ busy(false); toast('오류: ' + (e && e.message || e)); }
+function toast(m){ const t = $('toast'); t.textContent = m; t.style.display = 'block'; clearTimeout(t._h); t._h = setTimeout(() => t.style.display = 'none', 2600); }
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function loadLocal(k, d){ try { return JSON.parse(localStorage.getItem('sgb_' + k)) || d; } catch (e) { return d; } }
+function saveLocal(k, v){ try { localStorage.setItem('sgb_' + k, JSON.stringify(v)); } catch (e) {} }
+
+applyData();
+</script>
+</body>
+</html>
